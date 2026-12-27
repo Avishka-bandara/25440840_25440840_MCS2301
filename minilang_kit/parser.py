@@ -5,7 +5,7 @@ in the required format. Write one parse_... method per nonterminal of your
 grammar (grammar.ebnf), and rewrite left-recursive rules as loops
 (left-associative) or right recursion (right-associative).
 """
-from .ast_nodes import (Node, FunDef, Let, If)
+from .ast_nodes import (Node, FunDef, Let, If, BinOp, Not, Neg, Num, Bool, Var, Call)
 from .errors import ParseError
 from .lexer import Token, tokenize
 
@@ -54,7 +54,7 @@ class Parser:
 
     def parse_program(self) -> Node:
         node = self.parse_expr()
-        self.expect("EOF")          # the whole input must be one expression
+        self.expect("EOF")          
         return node
 
     def parse_expr(self) -> Node:
@@ -95,8 +95,104 @@ class Parser:
             return If(condition, then_branch, else_branch)
 
 
+#*boolean operators
+
+    def parse_or(self) -> Node:
+        expression = self.parse_and()
+        while self.match("KEYWORD", "or"):
+            right = self.parse_and()
+            expression = BinOp("or", expression, right)
+        return expression
     
-     
+    def parse_and(self) -> Node:
+                expression = self.parse_not()
+                while self.match("KEYWORD", "and"):
+                    right = self.parse_not()
+                    expression = BinOp("and", expression, right)
+                return expression
+
+    def parse_not(self) -> Node:
+               
+                if self.match("KEYWORD", "not"):
+                    return Not(self.parse_not())
+                return self.parse_comparison()
+
+#* comparison / arithmetic operators 
+ 
+    def parse_comparison(self) -> Node:
+           left = self.parse_additive()
+           if self.check("OP", "<") or self.check("OP", "=="):
+               operator = self.advance().value
+               right = self.parse_additive()
+               # Comparisons are non-associative: a < b < c needs parentheses.
+               if self.check("OP", "<") or self.check("OP", "=="):
+                   tok = self.peek()
+                   raise ParseError(
+                       tok.line,
+                       tok.col,
+                       "end of comparison (comparisons are non-associative)",
+                   )
+               return BinOp(operator, left, right)
+           return left 
+    
+    def parse_additive(self) -> Node:
+            expression = self.parse.multiplicative()
+            while self.check("OP", "+") or self.check("OP", "-"):
+                operator = self.advance().value
+                right = self.parse_multiplicative()
+                expression = BinOp(operator, expression, right)
+            return expression
+
+    def parse_multiplicative(self) -> Node:
+            expression = self.parse_unary()
+            while (self.check("OP", "*") or self.check("OP", "/") or self.check("OP", "%")):
+                operator = self.advance().value
+                right = self.parse_unary()
+                expression = BinOp(operator, expression, right)
+            return expression
+    
+    def parse_unary(self) -> Node:
+            if self.match("OP", "-"):
+                return Neg(self.parse_unary())
+            return self.parse_power()
+
+    def parse_power(self) -> Node:
+            left = self.parse_primary()
+            if self.match("OP", "^"):
+                right = self.parse_unary()
+                return BinOp("^", left, right)
+            return left 
+
+#*primary expressions
+    
+    def parse_primary(self) -> Node:
+            if self.check("INT"):
+                return Num(int(self.advance().value))
+    
+            if self.match("KEYWORD", "true"):
+                return Bool(True)
+            if self.match("KEYWORD", "false"):
+                return Bool(False)
+    
+            if self.check("IDENT"):
+                name = self.advance().value
+                if self.match("OP", "("):
+                    argument = self.parse_expr()
+                    self.expect("OP", ")")
+                    return Call(name, argument)
+                return Var(name)
+    
+            if self.match("OP", "("):
+                expression = self.parse_expr()
+                self.expect("OP", ")")
+                return expression
+    
+            tok = self.peek()
+            raise ParseError(
+                tok.line,
+                tok.col,
+                "integer, boolean, identifier, or '('",
+            )
 
 def parse(source: str) -> Node:
     return Parser(tokenize(source)).parse_program()
