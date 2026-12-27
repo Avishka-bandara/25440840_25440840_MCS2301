@@ -1,0 +1,92 @@
+[Expression 
+    [OrExpression
+        [AndExpression 
+            [NotExpression 
+                [ComparisonExpression 
+                    [AdditiveExpression 
+                        [AdditiveExpression 
+                            [AdditiveExpression
+                                [MultiplicativeExpression 
+                                    [UnaryExpression
+                                        [PowerExpression 
+                                            [PrimaryExpression '2'] '^' 
+                                            [UnaryExpression 
+                                                [PowerExpression [PrimaryExpression '3'] '^' 
+                                                    [UnaryExpression 
+                                                        [PowerExpression [PrimaryExpression '2']]
+                                                    ]
+                                                ]
+                                            ]
+                                        ]
+                                    ]
+                                ]
+                            ] '-' [MultiplicativeExpression
+                                    [UnaryExpression 
+                                        [PowerExpression 
+                                            [PrimaryExpression '4']
+                                        ]
+                                    ]
+                                    ]
+                        ] '-' [MultiplicativeExpression 
+                                [MultiplicativeExpression  
+                                    [UnaryExpression 
+                                        [PowerExpression 
+                                            [PrimaryExpression '1']
+                                        ]
+                                    ] '*' [UnaryExpression 
+                                            [PowerExpression 
+                                                [PrimaryExpression '0']
+                                            ]
+                                            ]
+                                ]
+                            ]
+                    ]
+                ]
+            ]
+        ]
+    ]
+]
+[Expression 
+    [OrExpression 
+        [AndExpression 
+            [NotExpression 
+                [ComparisonExpression 
+                    [AdditiveExpression 
+                        [MultiplicativeExpression 
+                            [MultiplicativeExpression 
+                                [UnaryExpression '-' [UnaryExpression 
+                                    [PowerExpression 
+                                        [PrimaryExpression '2'] '^' [UnaryExpression [PowerExpression [PrimaryExpression '2']]]
+                                    ]]
+                                ] '*' [UnaryExpression [PowerExpression [PrimaryExpression '3']]]
+                            ]
+                        ]
+                    ]
+                ]
+            ]
+        ]
+    ]
+]
+[Expression 
+    [OrExpression 
+        [AndExpression 
+            [NotExpression 
+                [ComparisonExpression 
+                    [AdditiveExpression 
+                        [AdditiveExpression 
+                            [MultiplicativeExpression 
+                                [MultiplicativeExpression 
+                                    [MultiplicativeExpression 
+                                        [UnaryExpression 
+                                            [PowerExpression [PrimaryExpression '7']]
+                                        ] '%' [UnaryExpression [PowerExpression [PrimaryExpression '3']]]
+                                    ] '*' [UnaryExpression [PowerExpression [PrimaryExpression '2']]]
+                                ]
+                            ] '+' [MultiplicativeExpression [UnaryExpression [PowerExpression [PrimaryExpression '1']]]]
+                        ]
+                    ]
+                ]
+            ]
+        ]
+    ]
+]
