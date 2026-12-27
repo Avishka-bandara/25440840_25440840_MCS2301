@@ -1,0 +1,67 @@
+(* MCS2301 MiniLang grammar
+   Variant digits used: d1 = 0, d2 = 6
+   Construct A: unary minus
+   Construct B: modulo
+
+   Keywords are reserved. Whitespace is ignored. The lexer recognises
+   '==' as one token. The parser must require end-of-file after Expression.
+*)
+
+Expression = LetExpression | IfExpression | OrExpression ;
+
+LetExpression = "let", Identifier, "=", Expression, "in", Expression
+              | "let", "fun", Identifier, "(", Identifier, ")", "=",
+                Expression, "in", Expression ;
+
+IfExpression = "if", Expression, "then", Expression, "else", Expression ;
+
+(* Lowest binary precedence: or *)
+OrExpression = AndExpression, { "or", AndExpression } ;
+
+AndExpression = NotExpression, { "and", NotExpression } ;
+
+(* 'not' binds less tightly than comparisons, but more tightly than 'and'. *)
+NotExpression = "not", NotExpression | ComparisonExpression ;
+
+(* At most one comparison operator: comparisons are non-associative. *)
+ComparisonExpression = AdditiveExpression,
+                       [ ComparisonOperator, AdditiveExpression ] ;
+ComparisonOperator = "<" | "==" ;
+
+(* Left-associative addition and subtraction. *)
+AdditiveExpression = AdditiveExpression, ("+" | "-"), MultiplicativeExpression
+                   | MultiplicativeExpression ;
+
+(* Left-associative multiplication, division and variant modulo. *)
+MultiplicativeExpression = MultiplicativeExpression,
+                           ("*" | "/" | "%"), UnaryExpression
+                         | UnaryExpression ;
+
+(* Variant A: unary minus binds more tightly than * and /,
+   but less tightly than exponentiation. *)
+UnaryExpression = "-", UnaryExpression | PowerExpression ;
+
+(* Exponentiation is right-associative. Using UnaryExpression on the
+   right allows a negative exponent to be parsed and checked at runtime. *)
+PowerExpression = PrimaryExpression, [ "^", UnaryExpression ] ;
+
+PrimaryExpression = Integer
+                  | "true"
+                  | "false"
+                  | FunctionCall
+                  | Identifier
+                  | "(", Expression, ")" ;
+
+FunctionCall = Identifier, "(", Expression, ")" ;
+
+Identifier = Letter, { Letter | Digit | "_" } ;
+Integer = Digit, { Digit } ;
+
+Letter = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J"
+       | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T"
+       | "U" | "V" | "W" | "X" | "Y" | "Z"
+       | "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j"
+       | "k" | "l" | "m" | "n" | "o" | "p" | "q" | "r" | "s" | "t"
+       | "u" | "v" | "w" | "x" | "y" | "z" ;
+
+Digit = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
