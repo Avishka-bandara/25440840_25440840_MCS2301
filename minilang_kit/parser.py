@@ -19,6 +19,12 @@ class Parser:
 
     def peek(self) -> Token:
         return self.tokens[self.pos]
+    
+    def peeek_next(self) -> Token:
+        """Return the token after the current token (EOF-safe)."""
+        next_pos =min(self.pos + 1, len(self.tokens)-1)
+        return self.tokens[next_pos]
+
 
     def advance(self) -> Token:
         tok = self.tokens[self.pos]
