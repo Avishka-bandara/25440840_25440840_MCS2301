@@ -1,0 +1,334 @@
+=== tests/public\01_arithmetic.ml
+# Precedence of + - * / and a single ^
+# expect ast: (- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+# expect check: OK
+# expect static: 17
+# expect dynamic: 17
+1 + 2 * 3 ^ 2 - 8 / 4
+
+$ C:\Python313\python.exe minilang.py ast tests/public\01_arithmetic.ml
+(- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+[PASS] expected: (- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+
+$ C:\Python313\python.exe minilang.py check tests/public\01_arithmetic.ml
+OK
+[PASS] expected: OK
+
+$ C:\Python313\python.exe minilang.py run tests/public\01_arithmetic.ml --scope=static
+17
+[PASS] expected: 17
+
+$ C:\Python313\python.exe minilang.py run tests/public\01_arithmetic.ml --scope=dynamic
+17
+[PASS] expected: 17
+
+=== tests/public\02_let_if.ml
+# let, if, comparison and boolean operators
+# expect ast: (let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+# expect check: OK
+# expect static: 10
+# expect dynamic: 10
+let x = 5 in
+if x < 10 and not (x == 3) then x * 2 else 0
+
+$ C:\Python313\python.exe minilang.py ast tests/public\02_let_if.ml
+(let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+[PASS] expected: (let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+
+$ C:\Python313\python.exe minilang.py check tests/public\02_let_if.ml
+OK
+[PASS] expected: OK
+
+$ C:\Python313\python.exe minilang.py run tests/public\02_let_if.ml --scope=static
+10
+[PASS] expected: 10
+
+$ C:\Python313\python.exe minilang.py run tests/public\02_let_if.ml --scope=dynamic
+10
+[PASS] expected: 10
+
+=== tests/public\03_scoping.ml
+# Static vs dynamic scoping (the example in the assignment brief)
+# expect ast: (let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+# expect check: OK
+# expect static: 7
+# expect dynamic: 0
+let rate = 3 in
+let fun scale(n) = n * rate in
+let rate = 10 in
+if scale(2) < 10 and not (rate == 0)
+then scale(2) + 1
+else 0
+
+$ C:\Python313\python.exe minilang.py ast tests/public\03_scoping.ml
+(let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+[PASS] expected: (let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+
+$ C:\Python313\python.exe minilang.py check tests/public\03_scoping.ml
+OK
+[PASS] expected: OK
+
+$ C:\Python313\python.exe minilang.py run tests/public\03_scoping.ml --scope=static
+7
+[PASS] expected: 7
+
+$ C:\Python313\python.exe minilang.py run tests/public\03_scoping.ml --scope=dynamic
+0
+[PASS] expected: 0
+
+=== tests/public\04_type_error.ml
+# Branches of an if have different types
+# expect ast: (if (< 1 2) 3 false)
+# expect check: TYPE ERROR
+if 1 < 2 then 3 else false
+
+$ C:\Python313\python.exe minilang.py ast tests/public\04_type_error.ml
+(if (< 1 2) 3 false)
+[PASS] expected: (if (< 1 2) 3 false)
+
+$ C:\Python313\python.exe minilang.py check tests/public\04_type_error.ml
+TYPE ERROR: if branches must have the same type, but then branch is int and else branch is bool
+[PASS] expected: TYPE ERROR
+
+=== tests/public\05_parse_error.ml
+# Missing 'in' after the let binding
+# expect ast: PARSE ERROR at 3:11
+let x = 3 x + 1
+
+$ C:\Python313\python.exe minilang.py ast tests/public\05_parse_error.ml
+PARSE ERROR at 3:11: expected in
+[PASS] expected: PARSE ERROR at 3:11
+
+=== tests/mine\06_variant_ops.ml
+# Variant test: unary minus binds less tightly than ^, and % shares */ precedence
+# expect ast: (+ (neg (^ 2 2)) (% 7 3))
+# expect check: OK
+-2 ^ 2 + 7 % 3
+
+$ C:\Python313\python.exe minilang.py ast tests/mine\06_variant_ops.ml
+(+ (neg (^ 2 2)) (% 7 3))
+[PASS] expected: (+ (neg (^ 2 2)) (% 7 3))
+
+$ C:\Python313\python.exe minilang.py check tests/mine\06_variant_ops.ml
+OK
+[PASS] expected: OK
+
+=== tests/mine\07_static_dynamic_multiplication.ml
+# Original scoping test 1: function uses rate from its definition/call environment
+# expect ast: (let rate 4 (fun calculate x (* rate x) (let rate 10 (call calculate 3))))
+# expect check: OK
+# expect static: 12
+# expect dynamic: 30
+let rate = 4 in
+let fun calculate(x) = rate * x in
+let rate = 10 in
+calculate(3)
+
+$ C:\Python313\python.exe minilang.py ast tests/mine\07_static_dynamic_multiplication.ml
+(let rate 4 (fun calculate x (* rate x) (let rate 10 (call calculate 3))))
+[PASS] expected: (let rate 4 (fun calculate x (* rate x) (let rate 10 (call calculate 3))))
+
+$ C:\Python313\python.exe minilang.py check tests/mine\07_static_dynamic_multiplication.ml
+OK
+[PASS] expected: OK
+
+$ C:\Python313\python.exe minilang.py run tests/mine\07_static_dynamic_multiplication.ml --scope=static
+12
+[PASS] expected: 12
+
+$ C:\Python313\python.exe minilang.py run tests/mine\07_static_dynamic_multiplication.ml --scope=dynamic
+30
+[PASS] expected: 30
+
+=== tests/mine\07_type_error_undeclared.ml
+# Type error: variable is not declared in the environment
+# expect ast: missing
+# expect check: TYPE ERROR
+missing
+
+$ C:\Python313\python.exe minilang.py ast tests/mine\07_type_error_undeclared.ml
+missing
+[PASS] expected: missing
+
+$ C:\Python313\python.exe minilang.py check tests/mine\07_type_error_undeclared.ml
+TYPE ERROR: Uncleared variable 'missing'
+[PASS] expected: TYPE ERROR
+
+=== tests/mine\08_static_dynamic_multiple_bindings.ml
+# Original scoping test 2: a function uses two captured variables
+# expect ast: (let fee 2 (let base 100 (fun total quantity (+ base (* fee quantity)) (let fee 5 (let base 20 (call total 3))))))
+# expect check: OK
+# expect static: 106
+# expect dynamic: 35
+let fee = 2 in
+let base = 100 in
+let fun total(quantity) = base + fee * quantity in
+let fee = 5 in
+let base = 20 in
+total(3)
+
+$ C:\Python313\python.exe minilang.py ast tests/mine\08_static_dynamic_multiple_bindings.ml
+(let fee 2 (let base 100 (fun total quantity (+ base (* fee quantity)) (let fee 5 (let base 20 (call total 3))))))
+[PASS] expected: (let fee 2 (let base 100 (fun total quantity (+ base (* fee quantity)) (let fee 5 (let base 20 (call total 3))))))
+
+$ C:\Python313\python.exe minilang.py check tests/mine\08_static_dynamic_multiple_bindings.ml
+OK
+[PASS] expected: OK
+
+$ C:\Python313\python.exe minilang.py run tests/mine\08_static_dynamic_multiple_bindings.ml --scope=static
+106
+[PASS] expected: 106
+
+$ C:\Python313\python.exe minilang.py run tests/mine\08_static_dynamic_multiple_bindings.ml --scope=dynamic
+35
+[PASS] expected: 35
+
+=== tests/mine\08_type_error_function_argument.ml
+# Type error: function requires an integer argument
+# expect ast: (fun identity n n (call identity true))
+# expect check: TYPE ERROR
+let fun identity(n) = n in identity(true)
+
+$ C:\Python313\python.exe minilang.py ast tests/mine\08_type_error_function_argument.ml
+(fun identity n n (call identity true))
+[PASS] expected: (fun identity n n (call identity true))
+
+$ C:\Python313\python.exe minilang.py check tests/mine\08_type_error_function_argument.ml
+TYPE ERROR: argument to function 'identity' requires int, but received bool
+[PASS] expected: TYPE ERROR
+
+=== tests/mine\09_integer_division_truncates_zero.ml
+# MiniLang integer division truncates toward zero
+# expect ast: (/ (- 0 7) 2)
+# expect check: OK
+# expect static: -3
+# expect dynamic: -3
+(0 - 7) / 2
+
+$ C:\Python313\python.exe minilang.py ast tests/mine\09_integer_division_truncates_zero.ml
+(/ (- 0 7) 2)
+[PASS] expected: (/ (- 0 7) 2)
+
+$ C:\Python313\python.exe minilang.py check tests/mine\09_integer_division_truncates_zero.ml
+OK
+[PASS] expected: OK
+
+$ C:\Python313\python.exe minilang.py run tests/mine\09_integer_division_truncates_zero.ml --scope=static
+-3
+[PASS] expected: -3
+
+$ C:\Python313\python.exe minilang.py run tests/mine\09_integer_division_truncates_zero.ml --scope=dynamic
+-3
+[PASS] expected: -3
+
+=== tests/mine\09_type_error_bool_arithmetic.ml
+# Type error: arithmetic requires integer operands
+# expect ast: (+ true 5)
+# expect check: TYPE ERROR
+true + 5
+
+$ C:\Python313\python.exe minilang.py ast tests/mine\09_type_error_bool_arithmetic.ml
+(+ true 5)
+[PASS] expected: (+ true 5)
+
+$ C:\Python313\python.exe minilang.py check tests/mine\09_type_error_bool_arithmetic.ml
+TYPE ERROR: left operand of '+' requires int, but received bool
+[PASS] expected: TYPE ERROR
+
+=== tests/mine\10_modulo_sign.ml
+# MiniLang remainder has the sign of the dividend
+# expect ast: (% (- 0 7) 2)
+# expect check: OK
+# expect static: -1
+# expect dynamic: -1
+(0 - 7) % 2
+
+$ C:\Python313\python.exe minilang.py ast tests/mine\10_modulo_sign.ml
+(% (- 0 7) 2)
+[PASS] expected: (% (- 0 7) 2)
+
+$ C:\Python313\python.exe minilang.py check tests/mine\10_modulo_sign.ml
+OK
+[PASS] expected: OK
+
+$ C:\Python313\python.exe minilang.py run tests/mine\10_modulo_sign.ml --scope=static
+-1
+[PASS] expected: -1
+
+$ C:\Python313\python.exe minilang.py run tests/mine\10_modulo_sign.ml --scope=dynamic
+-1
+[PASS] expected: -1
+
+=== tests/mine\11_runtime_division_by_zero.ml
+# Runtime error: division by zero
+# expect ast: (/ 10 0)
+# expect check: OK
+# expect static: RUNTIME ERROR: division by zero
+# expect dynamic: RUNTIME ERROR: division by zero
+10 / 0
+
+$ C:\Python313\python.exe minilang.py ast tests/mine\11_runtime_division_by_zero.ml
+(/ 10 0)
+[PASS] expected: (/ 10 0)
+
+$ C:\Python313\python.exe minilang.py check tests/mine\11_runtime_division_by_zero.ml
+OK
+[PASS] expected: OK
+
+$ C:\Python313\python.exe minilang.py run tests/mine\11_runtime_division_by_zero.ml --scope=static
+RUNTIME ERROR: division by zero
+[PASS] expected: RUNTIME ERROR: division by zero
+
+$ C:\Python313\python.exe minilang.py run tests/mine\11_runtime_division_by_zero.ml --scope=dynamic
+RUNTIME ERROR: division by zero
+[PASS] expected: RUNTIME ERROR: division by zero
+
+=== tests/mine\12_runtime_modulo_by_zero.ml
+# Runtime error: modulo by zero
+# expect ast: (% 9 0)
+# expect check: OK
+# expect static: RUNTIME ERROR: modulo by zero
+# expect dynamic: RUNTIME ERROR: modulo by zero
+9 % 0
+
+$ C:\Python313\python.exe minilang.py ast tests/mine\12_runtime_modulo_by_zero.ml
+(% 9 0)
+[PASS] expected: (% 9 0)
+
+$ C:\Python313\python.exe minilang.py check tests/mine\12_runtime_modulo_by_zero.ml
+OK
+[PASS] expected: OK
+
+$ C:\Python313\python.exe minilang.py run tests/mine\12_runtime_modulo_by_zero.ml --scope=static
+RUNTIME ERROR: modulo by zero
+[PASS] expected: RUNTIME ERROR: modulo by zero
+
+$ C:\Python313\python.exe minilang.py run tests/mine\12_runtime_modulo_by_zero.ml --scope=dynamic
+RUNTIME ERROR: modulo by zero
+[PASS] expected: RUNTIME ERROR: modulo by zero
+
+=== tests/mine\13_runtime_negative_exponent.ml
+# Runtime error: negative exponent
+# expect ast: (^ 2 (- 0 1))
+# expect check: OK
+# expect static: RUNTIME ERROR: negative exponent
+# expect dynamic: RUNTIME ERROR: negative exponent
+2 ^ (0 - 1)
+
+$ C:\Python313\python.exe minilang.py ast tests/mine\13_runtime_negative_exponent.ml
+(^ 2 (- 0 1))
+[PASS] expected: (^ 2 (- 0 1))
+
+$ C:\Python313\python.exe minilang.py check tests/mine\13_runtime_negative_exponent.ml
+OK
+[PASS] expected: OK
+
+$ C:\Python313\python.exe minilang.py run tests/mine\13_runtime_negative_exponent.ml --scope=static
+RUNTIME ERROR: negative exponent
+[PASS] expected: RUNTIME ERROR: negative exponent
+
+$ C:\Python313\python.exe minilang.py run tests/mine\13_runtime_negative_exponent.ml --scope=dynamic
+RUNTIME ERROR: negative exponent
+[PASS] expected: RUNTIME ERROR: negative exponent
+
+51/51 passed

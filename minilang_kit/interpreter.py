@@ -90,6 +90,12 @@ def evaluate(node: Node, env: dict, scope: str):
             if (isinstance(left, bool) or not isinstance(left, int)
                     or isinstance(right, bool) or not isinstance(right, int)):
                 raise RuntimeErrorML(f"operator '{op}' requires integer operands")
+            if op == "<":
+                return left < right
+
+            if op == "==":
+                return left == right
+            
         if op in ("and", "or"):
             if not isinstance(left, bool) or not isinstance(right, bool):
                 raise RuntimeErrorML(f"operator '{op}' requires Boolean operands")
