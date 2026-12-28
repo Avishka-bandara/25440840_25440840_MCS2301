@@ -29,7 +29,7 @@ def type_of(node: Node, env: dict[str, str]) -> str:
         return BOOL
     
     if isinstance(node, Var):
-        if node.name in env:
+        if node.name not in env:
             raise TypeCheckError(f"Uncleared variable '{node.name}'")
         return env[node.name]
 
@@ -64,6 +64,12 @@ def type_of(node: Node, env: dict[str, str]) -> str:
             return BOOL
 
         raise TypeCheckError(f"unsupported binary operator '{op}'")
+
+    if isinstance(node, Let):
+            value_type = type_of(node.value, env)
+            body_env = env.copy()
+            body_env[node.name] = value_type
+            return type_of(node.body, body_env)
 
     if isinstance(node, If):
         condition_type = type_of(node.cond, env)
